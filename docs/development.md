@@ -36,8 +36,8 @@ the calendar can leave repositories out of the totals.
 | `src/grid.ts` | The 53-week calendar, calendar years, and month labels |
 | `src/theme.ts` | Primer's light and dark colors |
 | `src/web.ts` | The page's address and HTML escaping |
-| `src/pageLogic.ts` | The page script's decisions: the tooltip's state machine, link routing, arrow keys, placement, and the shades, hover text, and totals of the chosen repositories |
-| `src/site.ts` | The web page, its repository toggles, its 404 page, and its sitemap |
+| `src/pageLogic.ts` | The page script's decisions: the tooltip's state machine, link routing, arrow keys, placement, the shades, hover text, and totals of the chosen repositories, and the busiest days chart |
+| `src/site.ts` | The web page, its repository toggles and busiest days charts, its 404 page, and its sitemap |
 | `scripts/buildSite.ts` | `bun run site:build` and `site:dev`, into the ignored `dist/site` |
 | `assets/brand/logo.svg` | The mark agent-tool renders into the site's icons and preview image |
 
@@ -94,6 +94,18 @@ window.
   headings and hover text follow the choice. The page is built with every
   repository counted, and the toggles stay hidden without script, since only
   script can act on them.
+- **Busiest days.** Below the toggles, a bar chart for the view shown ranks
+  its busiest days, most commits first, with one column for each week of the
+  calendar above: 53 days for the last year. It shares the calendar's box,
+  label column, and cell spacing, so each bar stands under a week. Each bar is
+  as tall as its commits against the busiest day's and takes the calendar's
+  shades by its place, the brightest for the first quarter of the bars,
+  dimming a level each quarter; bars with equal commits share a shade. A view
+  with fewer busy days leaves the rest of its columns empty. The bars share the
+  days' tooltip and arrow keys, and the toggles redraw every chart with
+  `barChart`, the function the build draws it with. On narrow screens the
+  chart comes last and starts at its busiest day, while the calendar starts at
+  its newest week.
 - **Links.** `#YYYY-MM-DD` opens that day, in the last year when it falls there
   and otherwise in its calendar year, and shows its tooltip. Only the last
   year's days carry those ids, so each is unique. A blank day, a date that

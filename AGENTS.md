@@ -90,7 +90,7 @@ from the counts file to files; the web page's tooltip is the one machine,
 `nextTooltip` in `src/pageLogic.ts`, which every pointer, focus, and key
 listener in the page script feeds. The repository toggles keep no state of
 their own: each change redraws every view from the checkboxes through
-`shadeDays`.
+`shadeDays`, and each busiest days chart through `barChart`.
 
 ## Shared skills and shipping
 

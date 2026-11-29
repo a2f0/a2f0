@@ -141,6 +141,51 @@ export function shadeDays(dates: string[], days: Record<string, number[]>, chose
   return { commits, levels: commits.map(count => level(count, bounds)), total: commits.reduce((total, count) => total + count, 0) };
 }
 
+/** The indices of up to `count` of the days with commits, most commits first and, among equals, earliest first. */
+export function busiest(dates: string[], commits: number[], count: number): number[] {
+  return dates
+    .map((_, index) => index)
+    .filter(index => commits[index]! > 0)
+    .sort((a, b) => commits[b]! - commits[a]! || (dates[a]! < dates[b]! ? -1 : 1))
+    .slice(0, count);
+}
+
+/** The bar chart's heading: "The 53 busiest days in 2026", "The busiest day in 2026", or "No commits in 2026". */
+export function busiestHeading(days: number, period: string): string {
+  if (days === 0) return `No commits ${period}`;
+  return days === 1 ? `The busiest day ${period}` : `The ${days} busiest days ${period}`;
+}
+
+/**
+ * A bar's shade by its place among `bars` bars, most commits first: the
+ * calendar's brightest for the first quarter, dimming a level each quarter.
+ */
+export function barLevel(place: number, bars: number): Level {
+  return (4 - Math.floor((place * 4) / bars)) as Level;
+}
+
+/**
+ * A view's busiest days as one bar chart row: the calendar's label column, then
+ * one column per week of the calendar, holding the busiest days most first.
+ * Each bar is as tall as its commits against the busiest day's, at least one
+ * pixel, and bars with the same commits share the first one's shade. Columns
+ * past the last day with commits stay empty. The busiest bar is the chart's Tab
+ * stop. The hover text needs no escaping, since it holds only words and digits.
+ */
+export function barChart(dates: string[], commits: number[], columns: number, height: number, period: string): { heading: string; row: string } {
+  const top = busiest(dates, commits, columns);
+  const counts = top.map(index => commits[index]!);
+  const cells = Array.from({ length: columns }, (_, column) => {
+    const index = top[column];
+    if (index === undefined) return "<td></td>";
+    const count = counts[column]!;
+    const tall = Math.max(1, Math.round((count / counts[0]!) * height));
+    const shade = barLevel(counts.indexOf(count), counts.length);
+    return `<td class="bar" data-date="${dates[index]}" aria-label="${tooltip(dates[index]!, count)}" tabindex="${column === 0 ? "0" : "-1"}"><span class="fill" data-level="${shade}" style="height:${tall}px"></span></td>`;
+  });
+  return { heading: busiestHeading(top.length, period), row: `<tr><td class="label"></td>${cells.join("")}</tr>` };
+}
+
 /** How many of the repositories count: "All 18 repositories", "3 of 18 repositories", "No repositories", or "1 repository" when it is the only one. */
 export function chosenSummary(chosen: boolean[]): string {
   const count = chosen.filter(Boolean).length;
