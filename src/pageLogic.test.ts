@@ -171,3 +171,62 @@ test("the summary says how many repositories count", () => {
   expect(embedded.chosenSummary([true])).toBe("1 repository");
   expect(embedded.chosenSummary([false])).toBe("No repositories");
 });
+
+test("the busiest days come most commits first, earliest first among equals, without days that had none", () => {
+  const dates = ["2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24"];
+  expect(embedded.busiest(dates, [5, 0, 9, 5, 1], 10)).toEqual([2, 0, 3, 4]);
+  // Only as many as the chart has columns.
+  expect(embedded.busiest(dates, [5, 0, 9, 5, 1], 2)).toEqual([2, 0]);
+  // Ties go by date, not by page order, so the calendar's row-by-row order does not matter.
+  expect(embedded.busiest(["2026-11-24", "2026-11-20"], [3, 3], 2)).toEqual([1, 0]);
+  expect(embedded.busiest(dates, [0, 0, 0, 0, 0], 3)).toEqual([]);
+});
+
+test("the chart's heading says how many busy days it shows", () => {
+  expect(embedded.busiestHeading(53, "in the last year")).toBe("The 53 busiest days in the last year");
+  expect(embedded.busiestHeading(1, "in 2024")).toBe("The busiest day in 2024");
+  expect(embedded.busiestHeading(0, "in 2025")).toBe("No commits in 2025");
+});
+
+test("bars dim a level each quarter, from the calendar's brightest shade", () => {
+  const levels = Array.from({ length: 53 }, (_, place) => embedded.barLevel(place, 53));
+  expect([4, 3, 2, 1].map(shade => levels.filter(level => level === shade).length)).toEqual([14, 13, 13, 13]);
+  // Never brighter further along, and never the blank shade.
+  expect(levels).toEqual([...levels].sort((a, b) => b - a));
+  expect(embedded.barLevel(0, 1)).toBe(4);
+  expect([0, 1, 2].map(place => embedded.barLevel(place, 3))).toEqual([4, 3, 2]);
+});
+
+/** A drawn chart row's cells: null for an empty column, otherwise its date, label, Tab stop, shade, and height. */
+function bars(row: string) {
+  const cells = [...row.matchAll(/<td( class="label")?([^>]*)>(.*?)<\/td>/g)];
+  expect(cells[0]![1]).toBe(' class="label"');
+  return cells.slice(1).map(([, , attributes, inner]) => {
+    if (attributes === "") return null;
+    const [, date, label, tabindex] = attributes!.match(/^ class="bar" data-date="([^"]+)" aria-label="([^"]+)" tabindex="(-?\d)"$/)!;
+    const [, level, height] = inner!.match(/^<span class="fill" data-level="(\d)" style="height:(\d+)px"><\/span>$/)!;
+    return { date, label, tabindex, level: Number(level), height: Number(height) };
+  });
+}
+
+test("the chart draws one column per week, its busiest days in order, as tall as their commits", () => {
+  const dates = ["2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"];
+  const chart = embedded.barChart(dates, [40, 0, 200, 40, 1], 6, 96, "in the last year");
+  expect(chart.heading).toBe("The 4 busiest days in the last year");
+  expect(bars(chart.row)).toEqual([
+    { date: "2026-11-24", label: "200 commits on November 24th.", tabindex: "0", level: 4, height: 96 },
+    { date: "2026-11-22", label: "40 commits on November 22nd.", tabindex: "-1", level: 3, height: 19 },
+    // The same commits as the bar before it take its shade.
+    { date: "2026-11-25", label: "40 commits on November 25th.", tabindex: "-1", level: 3, height: 19 },
+    // A day far below the busiest still shows a pixel.
+    { date: "2026-11-26", label: "1 commit on November 26th.", tabindex: "-1", level: 1, height: 1 },
+    null,
+    null,
+  ]);
+});
+
+test("a chart with no busy days keeps its columns empty", () => {
+  const chart = embedded.barChart(["2026-11-25"], [0], 3, 96, "in 2026");
+  expect(chart.heading).toBe("No commits in 2026");
+  expect(chart.row).toBe('<tr><td class="label"></td><td></td><td></td><td></td></tr>');
+});

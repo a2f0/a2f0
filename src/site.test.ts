@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { buildGrid } from "./grid";
 import { dailyCommits, type History } from "./history";
 import * as pageLogic from "./pageLogic";
-import { chosenSummary, commitCount, shadeDays, tooltip, viewFor } from "./pageLogic";
+import { barChart, chosenSummary, commitCount, shadeDays, tooltip, viewFor } from "./pageLogic";
 import { pageCounts, renderSite, siteRepositories, siteViews } from "./site";
 import { escapeHtml, SITE_URL } from "./web";
 
@@ -114,8 +114,9 @@ test("only the last year's days carry ids, so each id is unique", () => {
   const ids = [...page.matchAll(/ id="(\d{4}-\d{2}-\d{2})"/g)].map(match => match[1]);
   expect(ids).toHaveLength(7 * 52 + 4);
   expect(new Set(ids).size).toBe(ids.length);
-  // The same days appear again, without ids, in the calendar years.
-  expect(page.match(/data-date="2026-11-25"/g)).toHaveLength(2);
+  // The same days appear again, without ids, in the calendar years, and the busiest days charts never carry ids.
+  expect(page.match(/<td class="day"[^>]* data-date="2026-11-25"/g)).toHaveLength(2);
+  expect(page.match(/<td class="bar" data-date="2026-11-25"/g)).toHaveLength(2);
 });
 
 test("each view has a radio button, the last year checked, and a label in the list beside the calendar", () => {
@@ -129,7 +130,7 @@ test("each view has a radio button, the last year checked, and a label in the li
     '<label for="view-2024">2024</label>',
   ]);
   for (const id of ["last", "2026", "2025", "2024"]) {
-    expect(page).toContain(`#view-${id}:checked~.layout .graph-${id}{display:block}`);
+    expect(page).toContain(`#view-${id}:checked~.layout .graph-${id},#view-${id}:checked~.layout .busiest-${id}{display:block}`);
     expect(page).toContain(`#view-${id}:checked~.layout label[for="view-${id}"]{color:#fff;background:var(--accent)}`);
   }
 });
@@ -140,7 +141,8 @@ test("the page has every element the toggles' script wires to", () => {
     expect(script).toContain(`getElementById("${id}")`);
     expect(page.match(new RegExp(` id="${id}"`, "g"))).toHaveLength(1);
   }
-  for (const selector of ['input[name="repo"]', "[data-choose]", ".calendar", "h2"]) expect(script).toContain(selector);
+  for (const selector of ['input[name="repo"]', "[data-choose]", ".calendar", "h2", ".busiest[data-view=", ".chart", ".fill"])
+    expect(script).toContain(selector);
   expect(page.match(/ data-choose="(all|none)"/g)).toHaveLength(2);
   // Each graph carries the period its redrawn heading ends with.
   expect(page.match(/ data-period="in (the last year|\d{4})"/g)).toHaveLength(siteViews(history).length);
@@ -239,6 +241,64 @@ test("the counts the page carries reproduce every view, and total any choice of 
   expect(chosenSummary([true, false, true])).toBe("2 of 3 repositories");
 });
 
+/** Each busiest days chart in page order: its view, heading, accessible name, columns, and drawn row. */
+function charts(html: string) {
+  return [
+    ...html.matchAll(
+      /<section class="busiest busiest-[^"]+" data-view="([^"]+)">\n<h2>([^<]+)<\/h2>\n<div class="box"><div class="scroll">\n<table class="chart" role="grid" aria-readonly="true" aria-label="([^"]+)" data-columns="(\d+)"><tbody>(.*?)<\/tbody><\/table>\n<\/div><\/div>\n<\/section>/g,
+    ),
+  ].map(([, id, heading, label, columns, row]) => ({ id: id!, heading: heading!, label: label!, columns: Number(columns), row: row! }));
+}
+
+test("below the toggles, each view has a busiest days chart with a column for each week of its calendar", () => {
+  const views = siteViews(history);
+  const drawn = charts(page);
+  expect(drawn.map(chart => chart.id)).toEqual(views.map(view => view.id));
+  expect(page.match(/<section class="busiest/g)).toHaveLength(views.length);
+  // After the toggles, inside the column the calendars share, so the view's radio buttons reach them.
+  expect(page.indexOf('<section class="busiest')).toBeGreaterThan(page.indexOf('<fieldset class="repos"'));
+  expect(page.lastIndexOf('<section class="busiest')).toBeLessThan(page.indexOf('<nav class="years"'));
+  drawn.forEach((chart, index) => {
+    expect(chart.columns).toBe(views[index]!.grid.columns);
+    // The label column, then one cell per week: the indexing the arrow keys rely on.
+    expect(chart.row.match(/<td[ >]/g)).toHaveLength(1 + chart.columns);
+    expect(chart.label).toBe(chart.heading);
+  });
+  expect(drawn.map(chart => chart.heading)).toEqual([
+    "The busiest day in the last year",
+    "The busiest day in 2026",
+    "The busiest day in 2025",
+    "The busiest day in 2024",
+  ]);
+  expect(drawn[0]!.row).toContain('<td class="bar" data-date="2026-11-25" aria-label="1,234 commits on November 25th." tabindex="0">');
+  for (const id of ["last", "2026", "2025", "2024"]) expect(page).toContain(`.busiest-${id}{display:block}`);
+});
+
+test("the script redraws each chart from the calendar's days exactly as the page was built", () => {
+  const script = page.match(/<script>\n(.*?)\n<\/script>/s)![1]!;
+  const height = Number(script.match(/barChart\(dates, shade\.commits, Number\(chart\.dataset\.columns\), (\d+), graph\.dataset\.period\)/)![1]);
+  // The bars fill the height the chart's cells are styled with.
+  expect(page).toContain(`.chart td{height:${height}px;vertical-align:bottom}`);
+  const counts = JSON.parse(page.match(/<script type="application\/json" id="counts">(.*?)<\/script>/s)![1]!);
+  const views = calendars(page);
+  charts(page).forEach((chart, index) => {
+    const dates = views[index]!.days.map(day => day.date);
+    const redrawn = barChart(dates, shadeDays(dates, counts, [true, true, true]).commits, chart.columns, height, views[index]!.period);
+    expect(redrawn).toEqual({ heading: chart.heading, row: chart.row });
+  });
+});
+
+test("the chart shares the calendar's box, label column, and cell spacing, so each bar stands under a week", () => {
+  expect(page).toContain(".calendar,.chart{width:max-content;border-spacing:3px;border-collapse:separate;margin:0 auto;");
+  expect(page).toContain(".calendar td,.chart td{padding:0}");
+  expect(page).toContain(".calendar .label,.chart .label{position:relative;width:28px;min-width:28px}");
+  expect(page).toContain(".calendar tbody td:not(.label){width:10px;height:10px}");
+  expect(page).toContain(".chart td:not(.label){width:10px}");
+  expect(page).toContain(".fill{display:block;width:10px;");
+  // Bars are not days, so the calendars' recount and links leave them alone.
+  expect(page).not.toMatch(/<td class="bar"[^>]* id=/);
+});
+
 test("repositories keep their owners when they have several, and one without commits is left out", () => {
   const mixed: History = {
     ...history,
@@ -258,6 +318,7 @@ test("repositories keep their owners when they have several, and one without com
 test("a history without commits has no toggles, and its script still parses", () => {
   const quiet = renderSite({ ...history, days: { "2026-11-25": {} } }).get("index.html")!;
   expect(quiet).not.toContain('class="repos"');
+  expect(quiet).not.toContain('class="busiest');
   expect(quiet).toContain('<script type="application/json" id="counts">{}</script>');
   expect(quiet).toContain("<h2>0 commits in the last year</h2>");
   const script = quiet.match(/<script>\n(.*?)\n<\/script>/s)![1]!;

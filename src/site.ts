@@ -9,7 +9,7 @@ import { escapeHtml, SITE_URL } from "./web";
  * size, colors, and placement above the day. It renders from the history
  * alone, counting every repository, and needs script only for the tooltips,
  * keyboard focus, and the repository toggles below the calendar; the years
- * switch with radio buttons.
+ * switch with radio buttons, which also show each year's busiest days chart.
  */
 
 const TITLE = "Commits counted before squashing · a2f0";
@@ -17,6 +17,8 @@ const DESCRIPTION = "Each day's commits in pull requests merged across the a2f0 
 const LEGEND = "Commits in merged pull requests, counted before squashing";
 const IMAGE = { path: "og-image.png", width: 1200, height: 630, alt: "The a2f0 mark: a grid of green squares." };
 const LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
+/** The busiest days chart's height in pixels, which its tallest bar fills. */
+const CHART_HEIGHT = 96;
 
 export interface View {
   /** `last` for the year that ends today, or the calendar year. */
@@ -161,6 +163,32 @@ function graph(view: View, ids: boolean): string {
 }
 
 /**
+ * A view's busiest days as a bar chart below the toggles, one bar per week of
+ * its calendar. It shares the calendar's box, label column, and cell spacing,
+ * so each bar stands under a week. The script redraws it with the same
+ * `barChart` for the chosen repositories.
+ */
+function busiestChart(view: View): string {
+  const cells = view.grid.rows.flat().filter(cell => cell !== null);
+  const dates = cells.map(cell => cell.date);
+  const chart = pageLogic.barChart(
+    dates,
+    cells.map(cell => cell.commits),
+    view.grid.columns,
+    CHART_HEIGHT,
+    view.period,
+  );
+  return [
+    `<section class="busiest busiest-${view.id}" data-view="${view.id}">`,
+    `<h2>${escapeHtml(chart.heading)}</h2>`,
+    `<div class="box"><div class="scroll">`,
+    `<table class="chart" role="grid" aria-readonly="true" aria-label="${escapeHtml(chart.heading)}" data-columns="${view.grid.columns}"><tbody>${chart.row}</tbody></table>`,
+    "</div></div>",
+    "</section>",
+  ].join("\n");
+}
+
+/**
  * The repository toggles below the calendar, each with its commits in the view
  * shown. Only the script can act on them, so they start hidden.
  */
@@ -189,7 +217,7 @@ function viewRules(views: View[]): string {
     .map(view => {
       const checked = `#view-${view.id}:checked~.layout`;
       const label = `label[for="view-${view.id}"]`;
-      return `${checked} .graph-${view.id}{display:block}${checked} .repo-count[data-view="${view.id}"]{display:block}${checked} ${label}{color:#fff;background:var(--accent)}#view-${view.id}:focus-visible~.layout ${label}{outline:2px solid var(--accent);outline-offset:2px}`;
+      return `${checked} .graph-${view.id},${checked} .busiest-${view.id}{display:block}${checked} .repo-count[data-view="${view.id}"]{display:block}${checked} ${label}{color:#fff;background:var(--accent)}#view-${view.id}:focus-visible~.layout ${label}{outline:2px solid var(--accent);outline-offset:2px}`;
     })
     .join("\n");
 }
@@ -207,14 +235,19 @@ header p{margin:4px 0 24px;color:var(--muted)}
 .view{position:absolute;opacity:0;pointer-events:none}
 .layout{display:flex;gap:24px;align-items:flex-start}
 .graphs{flex:1;min-width:0}
-.graph{display:none}
-.graph h2{margin:0 0 8px;font-size:16px;font-weight:400;line-height:24px}
+.graph,.busiest{display:none}
+.graph h2,.busiest h2{margin:0 0 8px;font-size:16px;font-weight:400;line-height:24px}
+.busiest{margin:16px 0 0}
 .box{border:1px solid var(--line);border-radius:6px;padding:8px 16px 12px 8px}
 .scroll{overflow-x:auto}
-.calendar{width:max-content;border-spacing:3px;border-collapse:separate;margin:0 auto;font-size:12px;line-height:18px}
+.calendar,.chart{width:max-content;border-spacing:3px;border-collapse:separate;margin:0 auto;font-size:12px;line-height:18px}
 .calendar tbody td:not(.label){width:10px;height:10px}
-.calendar td{padding:0}
-.calendar .label{position:relative;width:28px;min-width:28px}
+.calendar td,.chart td{padding:0}
+.calendar .label,.chart .label{position:relative;width:28px;min-width:28px}
+.chart td{height:${CHART_HEIGHT}px;vertical-align:bottom}
+.chart td:not(.label){width:10px}
+.fill{display:block;width:10px;border-radius:2px;outline:1px solid var(--cell-border);outline-offset:-1px}
+.bar:focus-visible{outline:1px solid var(--text);outline-offset:-1px}
 .calendar tbody .label span{position:absolute;bottom:-3px;left:0}
 .calendar thead td{height:15px}
 .calendar .month{position:relative}
@@ -247,7 +280,7 @@ ${viewRules(views)}
 .tooltip{position:absolute;top:0;left:0;z-index:100;max-width:320px;padding:4px 8px;border-radius:6px;background:var(--tooltip);color:#fff;font:12px/1.625 ${FONT};text-align:center;pointer-events:none}
 .tooltip[hidden]{display:none}
 footer{margin-top:32px;font-size:12px;color:var(--muted)}
-@media (max-width:767px){.layout{flex-direction:column;align-items:stretch}.years{flex-direction:row;flex-wrap:wrap;width:auto}.graphs{display:contents}.repos{order:1;margin:0}}`;
+@media (max-width:767px){.layout{flex-direction:column;align-items:stretch}.years{flex-direction:row;flex-wrap:wrap;width:auto}.graphs{display:contents}.repos{order:1;margin:0}.busiest{order:2;margin:0}}`;
 }
 
 /**
@@ -256,34 +289,44 @@ footer{margin-top:32px;font-size:12px;color:var(--muted)}
  * listener dispatches one tooltip event, and `render` draws whatever state
  * `nextTooltip` returns. Arrow keys move focus between days, and a link to
  * `#<date>` opens that day. The repository toggles hold the only other
- * choice: each change redraws every view from the boxes as they stand, with
- * `shadeDays`, so the page keeps no copy of the selection.
+ * choice: each change redraws every view and its busiest days chart from the
+ * boxes as they stand, with `shadeDays` and `barChart`, so the page keeps no
+ * copy of the selection. The chart's bars share the days' tooltip and arrow
+ * keys.
  */
 const SCRIPT = `(() => {
 ${Object.values(pageLogic)
   .filter(value => typeof value === "function")
   .join("\n")}
   const tip = document.getElementById("tooltip");
-  const dayOf = target => (target instanceof Element ? target.closest(".day") : null);
+  // A day of a calendar, or a bar of the busiest days chart, which shows its tooltip above its fill.
+  const dayOf = target => (target instanceof Element ? target.closest(".day, .bar") : null);
   let state = { kind: "hidden" };
-  // A day scrolled out of its calendar's box keeps its state but hides its tooltip until it returns.
+  // A day scrolled out of its box keeps its state but hides its tooltip until it returns. A bar the
+  // toggles redrew away hides it too.
   const render = () => {
-    if (state.kind === "hidden" || !inside(state.day.getBoundingClientRect(), state.day.closest(".scroll").getBoundingClientRect())) {
+    if (
+      state.kind === "hidden" ||
+      !state.day.isConnected ||
+      !inside(state.day.getBoundingClientRect(), state.day.closest(".scroll").getBoundingClientRect())
+    ) {
       tip.hidden = true;
       return;
     }
     tip.textContent = state.day.getAttribute("aria-label");
     tip.hidden = false;
-    const at = place(state.day.getBoundingClientRect(), tip.getBoundingClientRect(), document.documentElement.clientWidth);
+    const anchor = state.day.querySelector(".fill") || state.day;
+    const at = place(anchor.getBoundingClientRect(), tip.getBoundingClientRect(), document.documentElement.clientWidth);
     tip.style.transform = "translate(" + (at.left + scrollX) + "px, " + (at.top + scrollY) + "px)";
   };
   const dispatch = event => {
     state = nextTooltip(state, event);
     render();
   };
-  // One day per calendar is the Tab stop: the newest, or the last one focused.
+  // One day per calendar is the Tab stop: the newest, or the last one focused. A chart's bars rove
+  // the same way, from the busiest.
   const rove = day => {
-    for (const other of day.closest("table").querySelectorAll('.day[tabindex="0"]')) other.tabIndex = -1;
+    for (const other of day.closest("table").querySelectorAll('.day[tabindex="0"], .bar[tabindex="0"]')) other.tabIndex = -1;
     day.tabIndex = 0;
   };
   document.addEventListener("pointerover", event => {
@@ -309,10 +352,10 @@ ${Object.values(pageLogic)
     // rowIndex and cellIndex count the month row and the label column, as rows[] and cells[] do.
     const to = day && step(event.key, day.parentElement.rowIndex, day.cellIndex);
     if (!to) return;
-    // An arrow key moves between days only, so at the calendar's edge it does nothing rather than scroll.
+    // An arrow key moves between days or bars only, so at an edge it does nothing rather than scroll.
     event.preventDefault();
     const next = day.closest("table").rows[to[0]]?.cells[to[1]];
-    if (!next || !next.classList.contains("day")) return;
+    if (!next || !next.matches(".day, .bar")) return;
     rove(next);
     next.focus();
   });
@@ -325,11 +368,12 @@ ${Object.values(pageLogic)
     const boxes = [...panel.querySelectorAll('input[name="repo"]')];
     const graphs = [...document.querySelectorAll(".graph")].map(graph => {
       const days = [...graph.querySelectorAll(".day")];
-      return { graph, days, dates: days.map(day => day.dataset.date) };
+      const busiest = document.querySelector('.busiest[data-view="' + graph.dataset.view + '"]');
+      return { graph, days, dates: days.map(day => day.dataset.date), busiest };
     });
     const recount = () => {
       const chosen = boxes.map(box => box.checked);
-      for (const { graph, days, dates } of graphs) {
+      for (const { graph, days, dates, busiest } of graphs) {
         const shade = shadeDays(dates, counts, chosen);
         days.forEach((day, index) => {
           day.dataset.level = shade.levels[index];
@@ -338,6 +382,11 @@ ${Object.values(pageLogic)
         const heading = commitCount(shade.total) + " " + graph.dataset.period;
         graph.querySelector("h2").textContent = heading;
         graph.querySelector(".calendar").setAttribute("aria-label", heading);
+        const chart = busiest.querySelector(".chart");
+        const bars = barChart(dates, shade.commits, Number(chart.dataset.columns), ${CHART_HEIGHT}, graph.dataset.period);
+        chart.tBodies[0].innerHTML = bars.row;
+        busiest.querySelector("h2").textContent = bars.heading;
+        chart.setAttribute("aria-label", bars.heading);
       }
       document.getElementById("repos-summary").textContent = chosenSummary(chosen);
       render();
@@ -353,9 +402,10 @@ ${Object.values(pageLogic)
     recount();
     panel.hidden = false;
   }
-  // Like GitHub, show the newest weeks first when the calendar is wider than the page.
+  // Like GitHub, show the newest weeks first when the calendar is wider than the page. The busiest
+  // days chart stays at its start, the busiest.
   const scrollToEnd = () => {
-    for (const box of document.querySelectorAll(".scroll")) box.scrollLeft = box.scrollWidth;
+    for (const box of document.querySelectorAll(".graph .scroll")) box.scrollLeft = box.scrollWidth;
   };
   // Choosing a view, by its label or by a link, hides the tooltip and starts at the newest weeks.
   const viewChanged = () => {
@@ -431,13 +481,13 @@ ${head(views)}
 <main>
 <header>
 <h1>a2f0</h1>
-<p>Commits in pull requests merged across the repositories that the <a href="https://github.com/a2f0/matrix">matrix</a> workspace manages, counted before squash merging collapsed them, from ${longDate(oldest)} through ${longDate(today)}. Hover over or focus a day to see its count, and choose repositories below the calendar to count only theirs.</p>
+<p>Commits in pull requests merged across the repositories that the <a href="https://github.com/a2f0/matrix">matrix</a> workspace manages, counted before squash merging collapsed them, from ${longDate(oldest)} through ${longDate(today)}. Hover over or focus a day to see its count, and choose repositories below the calendar to count only theirs. Below them, the busiest days stand in order, one for each week of the calendar.</p>
 </header>
 ${inputs.join("\n")}
 <div class="layout">
 <div class="graphs">
 ${views.map((view, index) => graph(view, index === 0)).join("\n")}
-${repositories.length > 0 ? repositoryPanel(repositories, views) : ""}
+${repositories.length > 0 ? [repositoryPanel(repositories, views), ...views.map(busiestChart)].join("\n") : ""}
 </div>
 <nav class="years" aria-label="Year">
 ${years.join("\n")}
