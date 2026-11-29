@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "timeZone": "America/New_York",
-  "asOf": "2026-11-26T20:37:34.955Z",
+  "asOf": "2026-11-29T02:24:37.512Z",
   "days": {
     "2025-11-21": { "a2f0/dotfiles": { "commits": 1, "pullRequests": 1 } },
     "2025-11-22": {},
@@ -373,6 +373,8 @@
     "2026-11-23": { "a2f0/dotfiles": { "commits": 4, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 210, "pullRequests": 32 } },
     "2026-11-24": { "a2f0/continuity": { "commits": 3, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 476, "pullRequests": 46 } },
     "2026-11-25": { "a2f0/a2f0.net": { "commits": 1, "pullRequests": 1 }, "a2f0/balebase": { "commits": 31, "pullRequests": 6 }, "a2f0/continuity": { "commits": 2, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 280, "pullRequests": 36 } },
-    "2026-11-26": { "a2f0/a2f0": { "commits": 21, "pullRequests": 3 }, "a2f0/agent-tool": { "commits": 2, "pullRequests": 1 }, "a2f0/balebase": { "commits": 38, "pullRequests": 8 }, "a2f0/commandsnippets": { "commits": 8, "pullRequests": 2 }, "a2f0/devopsrockstars": { "commits": 12, "pullRequests": 3 }, "a2f0/dotfiles": { "commits": 2, "pullRequests": 2 }, "a2f0/matrix": { "commits": 29, "pullRequests": 6 }, "a2f0/skyline": { "commits": 11, "pullRequests": 2 }, "a2f0/tearleads": { "commits": 175, "pullRequests": 20 } }
+    "2026-11-26": { "a2f0/a2f0": { "commits": 24, "pullRequests": 4 }, "a2f0/agent-tool": { "commits": 59, "pullRequests": 4 }, "a2f0/balebase": { "commits": 54, "pullRequests": 11 }, "a2f0/commandsnippets": { "commits": 8, "pullRequests": 2 }, "a2f0/devopsrockstars": { "commits": 12, "pullRequests": 3 }, "a2f0/dotfiles": { "commits": 4, "pullRequests": 3 }, "a2f0/matrix": { "commits": 33, "pullRequests": 8 }, "a2f0/skyline": { "commits": 11, "pullRequests": 2 }, "a2f0/tearleads": { "commits": 241, "pullRequests": 36 } },
+    "2026-11-27": { "a2f0/a2f0": { "commits": 4, "pullRequests": 2 }, "a2f0/a2f0.net": { "commits": 2, "pullRequests": 2 }, "a2f0/agent-tool": { "commits": 19, "pullRequests": 5 }, "a2f0/balebase": { "commits": 3, "pullRequests": 2 }, "a2f0/balebase-continuity": { "commits": 4, "pullRequests": 2 }, "a2f0/commandsnippets": { "commits": 3, "pullRequests": 2 }, "a2f0/continuity": { "commits": 4, "pullRequests": 2 }, "a2f0/ct": { "commits": 3, "pullRequests": 2 }, "a2f0/devopsrockstars": { "commits": 3, "pullRequests": 2 }, "a2f0/dnbm": { "commits": 4, "pullRequests": 2 }, "a2f0/dotfiles": { "commits": 3, "pullRequests": 3 }, "a2f0/hermes-repo-context": { "commits": 2, "pullRequests": 2 }, "a2f0/matrix": { "commits": 20, "pullRequests": 2 }, "a2f0/nc": { "commits": 4, "pullRequests": 2 }, "a2f0/openbsd": { "commits": 3, "pullRequests": 2 }, "a2f0/rn-sandbox": { "commits": 2, "pullRequests": 2 }, "a2f0/skyline": { "commits": 10, "pullRequests": 3 }, "a2f0/tearleads": { "commits": 198, "pullRequests": 41 } },
+    "2026-11-28": { "a2f0/a2f0.net": { "commits": 6, "pullRequests": 3 }, "a2f0/agent-tool": { "commits": 4, "pullRequests": 1 }, "a2f0/balebase": { "commits": 5, "pullRequests": 3 }, "a2f0/commandsnippets": { "commits": 9, "pullRequests": 4 }, "a2f0/matrix": { "commits": 1, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 140, "pullRequests": 40 } }
   }
 }
