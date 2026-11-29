@@ -302,14 +302,9 @@ ${Object.values(pageLogic)
   // A day of a calendar, or a bar of the busiest days chart, which shows its tooltip above its fill.
   const dayOf = target => (target instanceof Element ? target.closest(".day, .bar") : null);
   let state = { kind: "hidden" };
-  // A day scrolled out of its box keeps its state but hides its tooltip until it returns. A bar the
-  // toggles redrew away hides it too.
+  // A day scrolled out of its box keeps its state but hides its tooltip until it returns.
   const render = () => {
-    if (
-      state.kind === "hidden" ||
-      !state.day.isConnected ||
-      !inside(state.day.getBoundingClientRect(), state.day.closest(".scroll").getBoundingClientRect())
-    ) {
+    if (state.kind === "hidden" || !inside(state.day.getBoundingClientRect(), state.day.closest(".scroll").getBoundingClientRect())) {
       tip.hidden = true;
       return;
     }
@@ -389,7 +384,11 @@ ${Object.values(pageLogic)
         chart.setAttribute("aria-label", bars.heading);
       }
       document.getElementById("repos-summary").textContent = chosenSummary(chosen);
-      render();
+      // The redraw replaced every bar, so a tooltip on one, or on a focused one it would return to,
+      // goes with it rather than holding a bar that can never come back.
+      const gone = day => day !== null && !day.isConnected;
+      if (state.kind !== "hidden" && (gone(state.day) || gone(focusedDay(state)))) dispatch({ type: "dismiss" });
+      else render();
     };
     panel.addEventListener("change", recount);
     for (const button of panel.querySelectorAll("[data-choose]")) {
