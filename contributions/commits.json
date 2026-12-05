@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "timeZone": "America/New_York",
-  "asOf": "2026-12-01T10:51:19.095Z",
+  "asOf": "2026-12-05T20:24:41.144Z",
   "days": {
     "2025-11-21": { "a2f0/dotfiles": { "commits": 1, "pullRequests": 1 } },
     "2025-11-22": {},
@@ -378,6 +378,10 @@
     "2026-11-28": { "a2f0/a2f0": { "commits": 1, "pullRequests": 1 }, "a2f0/a2f0.net": { "commits": 11, "pullRequests": 6 }, "a2f0/agent-tool": { "commits": 4, "pullRequests": 1 }, "a2f0/balebase": { "commits": 32, "pullRequests": 14 }, "a2f0/commandsnippets": { "commits": 20, "pullRequests": 9 }, "a2f0/matrix": { "commits": 1, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 176, "pullRequests": 45 } },
     "2026-11-29": { "a2f0/a2f0": { "commits": 3, "pullRequests": 2 }, "a2f0/a2f0.net": { "commits": 5, "pullRequests": 1 }, "a2f0/commandsnippets": { "commits": 9, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 123, "pullRequests": 25 } },
     "2026-11-30": { "a2f0/continuity": { "commits": 3, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 104, "pullRequests": 30 } },
-    "2026-12-01": { "a2f0/tearleads": { "commits": 11, "pullRequests": 1 } }
+    "2026-12-01": { "a2f0/a2f0": { "commits": 1, "pullRequests": 1 }, "a2f0/agent-tool": { "commits": 3, "pullRequests": 1 }, "a2f0/continuity": { "commits": 4, "pullRequests": 2 }, "a2f0/tearleads": { "commits": 91, "pullRequests": 25 } },
+    "2026-12-02": { "a2f0/a2f0.net": { "commits": 3, "pullRequests": 1 }, "a2f0/balebase": { "commits": 31, "pullRequests": 9 }, "a2f0/tearleads": { "commits": 79, "pullRequests": 24 } },
+    "2026-12-03": { "a2f0/agent-tool": { "commits": 17, "pullRequests": 2 }, "a2f0/balebase-continuity": { "commits": 3, "pullRequests": 1 }, "a2f0/commandsnippets": { "commits": 6, "pullRequests": 2 }, "a2f0/continuity": { "commits": 8, "pullRequests": 2 }, "a2f0/skyline": { "commits": 22, "pullRequests": 5 }, "a2f0/tearleads": { "commits": 72, "pullRequests": 15 } },
+    "2026-12-04": { "a2f0/agent-tool": { "commits": 6, "pullRequests": 2 }, "a2f0/balebase": { "commits": 1, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 115, "pullRequests": 23 } },
+    "2026-12-05": { "a2f0/tearleads": { "commits": 65, "pullRequests": 20 } }
   }
 }
