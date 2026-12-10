@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "timeZone": "America/New_York",
-  "asOf": "2026-12-09T00:21:52.060Z",
+  "asOf": "2026-12-10T04:31:45.469Z",
   "days": {
     "2025-11-21": { "a2f0/dotfiles": { "commits": 1, "pullRequests": 1 } },
     "2025-11-22": {},
@@ -385,6 +385,7 @@
     "2026-12-05": { "a2f0/a2f0": { "commits": 1, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 89, "pullRequests": 32 } },
     "2026-12-06": { "a2f0/agent-tool": { "commits": 4, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 78, "pullRequests": 25 } },
     "2026-12-07": { "a2f0/continuity": { "commits": 5, "pullRequests": 1 }, "a2f0/tearleads": { "commits": 98, "pullRequests": 31 } },
-    "2026-12-08": { "a2f0/continuity": { "commits": 5, "pullRequests": 2 }, "a2f0/tearleads": { "commits": 111, "pullRequests": 43 } }
+    "2026-12-08": { "a2f0/a2f0": { "commits": 1, "pullRequests": 1 }, "a2f0/continuity": { "commits": 5, "pullRequests": 2 }, "a2f0/tearleads": { "commits": 139, "pullRequests": 50 } },
+    "2026-12-09": { "a2f0/tearleads": { "commits": 145, "pullRequests": 37 } }
   }
 }
