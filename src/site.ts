@@ -290,7 +290,7 @@ footer{margin-top:32px;font-size:12px;color:var(--muted)}
 .visitors-chart td{height:${VISITORS_HEIGHT}px}
 .visitors-chart td:not(.label){width:auto}
 .visitors-chart .fill{width:100%;max-width:24px;margin:0 auto}
-.visitors-chart .label span{position:absolute;top:-4px;left:0;color:var(--muted)}
+.visitors-chart .label span{position:absolute;top:-4px;right:3px;white-space:nowrap;color:var(--muted)}
 .visitor-table{width:100%;margin:16px 0 0;border-collapse:collapse;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
 .visitor-table th,.visitor-table td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .visitor-table thead th{color:var(--muted);font-weight:600}

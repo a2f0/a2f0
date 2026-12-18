@@ -89,7 +89,7 @@ export function visitorTooltip(day: VisitorDay): string {
   return `${visitors} on ${when}${by}.`;
 }
 
-/** Every repository with any views, most unique visitors in the last 14 days first, then over every day, then by name. */
+/** Every repository with any views: most unique visitors in the last 14 days first, then views, then the same over every day, then by name. */
 export function visitorRepositories(traffic: Traffic): VisitorRepository[] {
   const dates = Object.keys(traffic.days).sort();
   const recentFrom = dates.length > 0 ? addDays(dates.at(-1)!, 1 - RECENT_DAYS) : "";
@@ -104,7 +104,14 @@ export function visitorRepositories(traffic: Traffic): VisitorRepository[] {
       );
   return names
     .map(name => ({ name, label: label(name), recent: totals(name, recentFrom), all: totals(name, "") }))
-    .sort((a, b) => b.recent.uniques - a.recent.uniques || b.all.uniques - a.all.uniques || (a.name < b.name ? -1 : 1));
+    .sort(
+      (a, b) =>
+        b.recent.uniques - a.recent.uniques ||
+        b.recent.views - a.recent.views ||
+        b.all.uniques - a.all.uniques ||
+        b.all.views - a.all.views ||
+        (a.name < b.name ? -1 : 1),
+    );
 }
 
 function longDate(date: string): string {
@@ -143,6 +150,7 @@ function repositoryTable(repositories: VisitorRepository[]): string {
   );
   return [
     '<div class="scroll"><table class="visitor-table">',
+    '<colgroup><col></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>',
     `<thead><tr><th scope="col" rowspan="2">Repository</th><th scope="colgroup" colspan="2">Last ${RECENT_DAYS} days</th><th scope="colgroup" colspan="2">Every recorded day</th></tr>`,
     '<tr><th scope="col">Visitors</th><th scope="col">Views</th><th scope="col">Visitors</th><th scope="col">Views</th></tr></thead>',
     `<tbody>${rows.join("\n")}</tbody>`,
