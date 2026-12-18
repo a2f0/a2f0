@@ -421,16 +421,17 @@ ${Object.values(pageLogic)
   }
   // Like GitHub, show the newest weeks first when the calendar is wider than the page, and the newest
   // days of the visitors chart. The busiest days chart stays at its start, the busiest.
-  const scrollToEnd = () => {
-    for (const box of document.querySelectorAll(".graph .scroll, .visitors .box .scroll")) box.scrollLeft = box.scrollWidth;
+  const scrollToEnd = selector => {
+    for (const box of document.querySelectorAll(selector)) box.scrollLeft = box.scrollWidth;
   };
   // Choosing a view, by its label or by a link, hides the tooltip and starts at the newest weeks.
   const viewChanged = () => {
     dispatch({ type: "dismiss" });
-    scrollToEnd();
+    scrollToEnd(".graph .scroll");
   };
   for (const input of document.querySelectorAll(".view")) input.addEventListener("change", viewChanged);
-  scrollToEnd();
+  // The visitors chart does not change with the year, so only the first draw scrolls it.
+  scrollToEnd(".graph .scroll, .visitors .box .scroll");
   const views = [...document.querySelectorAll(".graph")].map(graph => [graph.dataset.view, graph.dataset.first, graph.dataset.last]);
   const open = () => {
     const date = location.hash.slice(1);
@@ -484,6 +485,7 @@ function head(views: View[]): string {
 }
 
 function page(history: History, traffic: Traffic | null): string {
+  const visitors = visitorsSection(traffic);
   const views = siteViews(history);
   const repositories = siteRepositories(history, views);
   const { oldest, today } = span(history);
@@ -498,7 +500,7 @@ ${head(views)}
 <main>
 <header>
 <h1>a2f0</h1>
-<p>Commits in pull requests merged across the repositories that the <a href="https://github.com/a2f0/matrix">matrix</a> workspace manages, counted before squash merging collapsed them, from ${longDate(oldest)} through ${longDate(today)}. Hover over or focus a day to see its count, and choose repositories below the calendar to count only theirs. Below them, the busiest days stand in order, one for each week of the calendar.${traffic ? " Last come the unique visitors to each repository, as GitHub counts them." : ""}</p>
+<p>Commits in pull requests merged across the repositories that the <a href="https://github.com/a2f0/matrix">matrix</a> workspace manages, counted before squash merging collapsed them, from ${longDate(oldest)} through ${longDate(today)}. Hover over or focus a day to see its count, and choose repositories below the calendar to count only theirs. Below them, the busiest days stand in order, one for each week of the calendar.${visitors ? " Last come the unique visitors to each repository, as GitHub counts them." : ""}</p>
 </header>
 ${inputs.join("\n")}
 <div class="layout">
@@ -510,7 +512,7 @@ ${repositories.length > 0 ? [repositoryPanel(repositories, views), ...views.map(
 ${years.join("\n")}
 </nav>
 </div>
-${visitorsSection(traffic)}
+${visitors}
 <footer><a href="https://github.com/a2f0">github.com/a2f0</a></footer>
 </main>
 <div class="tooltip" id="tooltip" role="tooltip" hidden></div>

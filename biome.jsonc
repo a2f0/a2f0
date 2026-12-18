@@ -4,7 +4,7 @@
   "files": {
     "ignoreUnknown": true,
     // agent-tool writes the harness trees and their manifests, and the matrix
-    // workspace writes contributions/commits.json.
+    // workspace writes contributions/commits.json and traffic/views.json.
     "includes": [
       "**",
       "!node_modules",
@@ -14,6 +14,7 @@
       "!.agent-tool-permissions.json",
       "!.agent-tool-skills.json",
       "!contributions",
+      "!traffic",
       "!**/*.md"
     ]
   },

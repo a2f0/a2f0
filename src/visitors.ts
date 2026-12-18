@@ -67,14 +67,19 @@ export function visitorDays(traffic: Traffic): VisitorDay[] {
   return days;
 }
 
+function count(value: number): string {
+  return value.toLocaleString("en-US");
+}
+
 /** "No unique visitors on December 4th.", "1 unique visitor on ...", or "7 unique visitors on December 4th: tearleads 5, a2f0 2." */
 export function visitorTooltip(day: VisitorDay): string {
   const when = dayName(day.date);
   if (day.uniques === null) return `No traffic recorded for ${when}.`;
   if (day.uniques === 0) return `No unique visitors on ${when}.`;
-  const count = `${day.uniques.toLocaleString("en-US")} unique ${day.uniques === 1 ? "visitor" : "visitors"}`;
-  const by = day.repositories.length > 1 ? `: ${day.repositories.map(([name, uniques]) => `${name} ${uniques}`).join(", ")}` : ` to ${day.repositories[0]![0]}`;
-  return `${count} on ${when}${by}.`;
+  const visitors = `${count(day.uniques)} unique ${day.uniques === 1 ? "visitor" : "visitors"}`;
+  const by =
+    day.repositories.length > 1 ? `: ${day.repositories.map(([name, uniques]) => `${name} ${count(uniques)}`).join(", ")}` : ` to ${day.repositories[0]![0]}`;
+  return `${visitors} on ${when}${by}.`;
 }
 
 /** Every repository with any views, most unique visitors in the last 14 days first, then over every day, then by name. */
@@ -121,11 +126,9 @@ function visitorChart(days: VisitorDay[]): string {
   return `<table class="chart visitors-chart" role="grid" aria-readonly="true" aria-label="Unique visitors each day" style="min-width:${width}px"><tbody><tr><td class="label"><span>${peak.toLocaleString("en-US")}</span></td>${cells.join("")}</tr></tbody></table>`;
 }
 
-function count(value: number): string {
-  return value.toLocaleString("en-US");
-}
-
+/** The table, or nothing when no repository had views. */
 function repositoryTable(repositories: VisitorRepository[]): string {
+  if (repositories.length === 0) return "";
   const rows = repositories.map(
     repository =>
       `<tr><th scope="row" title="${escapeHtml(repository.name)}">${escapeHtml(repository.label)}</th><td>${count(repository.recent.uniques)}</td><td>${count(repository.recent.views)}</td><td>${count(repository.all.uniques)}</td><td>${count(repository.all.views)}</td></tr>`,
