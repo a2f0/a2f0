@@ -136,9 +136,10 @@ function visitorChart(days: VisitorDay[]): string {
     return `<td class="bar" data-date="${day.date}" aria-label="${label}" tabindex="${tabindex}">${fill}</td>`;
   });
   // Spread the bars across the box, down to the calendar's 10-pixel cells and 3-pixel gaps, then scroll:
-  // a gap before every cell and after the last, around the 28-pixel label column.
-  const width = days.length * 13 + 28 + 6;
-  return `<table class="chart visitors-chart" role="grid" aria-readonly="true" aria-label="Unique visitors each day" style="min-width:${width}px"><tbody><tr><td class="label"><span>${peak.toLocaleString("en-US")}</span></td>${cells.join("")}</tr></tbody></table>`;
+  // a gap before every cell and after the last, around the label column, wide enough for the peak's digits.
+  const label = Math.max(28, peak.toLocaleString("en-US").length * 8);
+  const width = days.length * 13 + label + 6;
+  return `<table class="chart visitors-chart" role="grid" aria-readonly="true" aria-label="Unique visitors each day" style="min-width:${width}px"><tbody><tr><td class="label" style="width:${label}px"><span>${peak.toLocaleString("en-US")}</span></td>${cells.join("")}</tr></tbody></table>`;
 }
 
 /** The table, or nothing when no repository had views. */
