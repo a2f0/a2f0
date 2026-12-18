@@ -32,11 +32,14 @@ the calendar can leave repositories out of the totals.
 | Path | Contents |
 | --- | --- |
 | `contributions/commits.json` | Daily counts, written only by matrix's `bun run contributions` |
+| `traffic/views.json` | Daily views and unique visitors by repository, written only by matrix's `bun run traffic` |
 | `src/history.ts` | Reads and validates the counts, and totals each day across repositories |
 | `src/grid.ts` | The 53-week calendar, calendar years, and month labels |
 | `src/theme.ts` | Primer's light and dark colors |
 | `src/web.ts` | The page's address and HTML escaping |
 | `src/pageLogic.ts` | The page script's decisions: the tooltip's state machine, link routing, arrow keys, placement, the shades, hover text, and totals of the chosen repositories, and the busiest days chart |
+| `src/traffic.ts` | Reads and validates the traffic history |
+| `src/visitors.ts` | The unique visitors chart, its hover text, and the repositories' visitors table |
 | `src/site.ts` | The web page, its repository toggles and busiest days charts, its 404 page, and its sitemap |
 | `scripts/buildSite.ts` | `bun run site:build` and `site:dev`, into the ignored `dist/site` |
 | `assets/brand/logo.svg` | The mark agent-tool renders into the site's icons and preview image |
@@ -70,6 +73,29 @@ which keeps the page a pure function of the file. Every counted day stays in
 the file, including those older than a year, for views of earlier years.
 Shades follow the quartiles of the busy days in the view shown, as GitHub's
 do.
+
+Run `bun run traffic` from the matrix workspace to update `traffic/views.json`.
+GitHub's traffic API keeps only the last 14 days, so each run replaces those
+days with GitHub's current counts and keeps every older day; the nightly
+contributions run ships both files together. The file has this shape, one line
+per UTC day, as GitHub buckets traffic:
+
+```json
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-18T13:48:12.456Z",
+  "days": {
+    "2026-12-04": { "a2f0/tearleads": { "views": 136, "uniques": 7 } },
+    "2026-12-05": {}
+  }
+}
+```
+
+Each day lists the repositories with any views, with their views and unique
+visitors; a day fetched without views is `{}`, and a day never fetched is
+missing. No day is after the UTC date of `asOf`, when the latest fetch began.
+GitHub counts unique visitors per repository and day, so added across
+repositories or days they count a visitor once for each.
 
 ## Web page
 
@@ -106,6 +132,16 @@ window.
   `barChart`, the function the build draws it with. On narrow screens the
   chart comes last and starts at its busiest day, while the calendar starts at
   its newest week.
+- **Unique visitors.** When `traffic/views.json` has days, a section below
+  the calendar and charts draws a bar for each UTC day from the first recorded
+  through the last, at most the newest 53 weeks, as tall as that day's unique
+  visitors added across repositories and shaded by the quartiles of its busy
+  days. The label column shows the busiest day's count. Days never fetched
+  stay blank and say so in their hover text, which otherwise names the
+  repositories' visitors that day. The bars share the days' tooltip and arrow
+  keys, are drawn at build time, and start scrolled to the newest day. A table
+  below ranks the repositories by their visitors and views in the last 14 days
+  and over every recorded day. The repository toggles do not change it.
 - **Links.** `#YYYY-MM-DD` opens that day, in the last year when it falls there
   and otherwise in its calendar year, and shows its tooltip. Only the last
   year's days carry those ids, so each is unique. A blank day, a date that

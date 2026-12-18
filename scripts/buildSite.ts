@@ -1,17 +1,19 @@
 #!/usr/bin/env bun
 // Build the contributions web page into dist/site from contributions/commits.json, with --serve to preview it.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { HISTORY_FILE, parseHistory } from "../src/history";
 import { renderSite } from "../src/site";
+import { parseTraffic, TRAFFIC_FILE } from "../src/traffic";
 
 const USAGE = `Usage: bun run site:build
        bun run site:dev
 
 Build the web page, its 404 page, its sitemap, and the icons agent-tool renders
-from assets/brand/logo.svg into dist/site, from ${HISTORY_FILE}. site:dev also
+from assets/brand/logo.svg into dist/site, from ${HISTORY_FILE} and, when it
+exists, ${TRAFFIC_FILE}. site:dev also
 serves the result at http://localhost:4173/.
 `;
 
@@ -21,9 +23,13 @@ const PORT = 4173;
 /** The agent-tool.json image targets the site serves at its root. */
 const IMAGE_TARGETS = ["favicons", "social"];
 
-/** The page files, rendered from the history, by path from the site root. */
+/** The page files, rendered from the history and any traffic history, by path from the site root. */
 export function siteFiles(root: string): Map<string, string> {
-  return renderSite(parseHistory(readFileSync(path.join(root, HISTORY_FILE), "utf8"), HISTORY_FILE));
+  const traffic = path.join(root, TRAFFIC_FILE);
+  return renderSite(
+    parseHistory(readFileSync(path.join(root, HISTORY_FILE), "utf8"), HISTORY_FILE),
+    existsSync(traffic) ? parseTraffic(readFileSync(traffic, "utf8"), TRAFFIC_FILE) : null,
+  );
 }
 
 /** Write the site afresh into `out`, then the favicons and preview image agent-tool.json declares. */

@@ -25,16 +25,18 @@ ShellCheck over the hooks, the binary-file check, and the managed skill and
 permission checks. Biome also rejects import cycles, counting type-only
 imports. The modules without imports are `src/history.ts`, `src/web.ts`,
 `src/theme.ts`, and `src/pageLogic.ts`; `src/grid.ts` builds on the history
-and the page logic, `src/site.ts` on every other module, and the scripts on
-top. The page embeds every function in `src/pageLogic.ts` by its source, so
+and the page logic, `src/traffic.ts` on the history, `src/visitors.ts` on the
+traffic, history, page logic, and web modules, `src/site.ts` on every other
+module, and the scripts on top. The page embeds every function in `src/pageLogic.ts` by its source, so
 each may use only its parameters, built-ins, and the other functions there.
 
 `contributions/commits.json` is written only by the matrix workspace's
-`bun run contributions`; never edit it by hand. Its format is in
+`bun run contributions`, and `traffic/views.json` only by its
+`bun run traffic`; never edit either by hand. Their formats are in
 [docs/development.md](docs/development.md#updating-the-counts).
 
 The contributions grid is a web page at <https://a2f0.github.io/a2f0/>,
-rendered from that file by `bun run site:build` into the ignored `dist/site`,
+rendered from those files by `bun run site:build` into the ignored `dist/site`,
 and CI deploys it from `main` after the `CI gate`. Its icons and preview
 image are rendered from `assets/brand/logo.svg` by `agent-tool images build`,
 as `agent-tool.json` declares; never commit them. Check a page change in a

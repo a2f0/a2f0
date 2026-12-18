@@ -101,11 +101,16 @@ export function commitCount(count: number): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? "commit" : "commits"}`;
 }
 
-/** GitHub's hover text: "No commits on November 26th.", "1 commit on ...", "1,234 commits on ...". */
-export function tooltip(date: string, commits: number): string {
+/** A date as GitHub's hover text names it: "November 26th". */
+export function dayName(date: string): string {
   const day = Number(date.slice(8, 10));
   const suffix = day % 100 >= 11 && day % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][day % 10] ?? "th");
-  const when = `${monthName(Number(date.slice(5, 7)) - 1)} ${day}${suffix}`;
+  return `${monthName(Number(date.slice(5, 7)) - 1)} ${day}${suffix}`;
+}
+
+/** GitHub's hover text: "No commits on November 26th.", "1 commit on ...", "1,234 commits on ...". */
+export function tooltip(date: string, commits: number): string {
+  const when = dayName(date);
   return commits === 0 ? `No commits on ${when}.` : `${commitCount(commits)} on ${when}.`;
 }
 

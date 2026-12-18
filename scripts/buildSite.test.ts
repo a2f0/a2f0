@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { buildSite, sitePath } from "./buildSite";
+import { buildSite, siteFiles, sitePath } from "./buildSite";
 
 const ROOT = path.resolve(import.meta.dir, "..");
 const outs: string[] = [];
@@ -62,4 +62,18 @@ test("a build whose image tool cannot start says why", () => {
     writeFileSync(path.join(root, file), readFileSync(path.join(project, file)));
   }
   expect(() => buildSite(root, path.join(root, "dist", "site"))).toThrow(/agent-tool images build favicons failed: .*ENOENT/);
+});
+
+test("the page draws the visitors section only when the traffic history exists, and refuses an invalid one", () => {
+  const root = tempDir();
+  const project = path.resolve(import.meta.dir, "..");
+  mkdirSync(path.join(root, "contributions"));
+  writeFileSync(path.join(root, "contributions", "commits.json"), readFileSync(path.join(project, "contributions", "commits.json")));
+  expect(siteFiles(root).get("index.html")).not.toContain('class="visitors"');
+  mkdirSync(path.join(root, "traffic"));
+  const traffic = { schemaVersion: 1, asOf: "2026-12-18T13:00:00.000Z", days: { "2026-12-17": { "a2f0/a2f0": { views: 3, uniques: 2 } } } };
+  writeFileSync(path.join(root, "traffic", "views.json"), JSON.stringify(traffic));
+  expect(siteFiles(root).get("index.html")).toContain("2 unique visitors on December 17th to a2f0.");
+  writeFileSync(path.join(root, "traffic", "views.json"), "{}");
+  expect(() => siteFiles(root)).toThrow("traffic/views.json: schemaVersion must be 1.");
 });

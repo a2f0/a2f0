@@ -2,6 +2,8 @@ import { buildGrid, buildYear, type Cell, type Grid, MONTHS } from "./grid";
 import { dailyCommits, type History, localDate } from "./history";
 import * as pageLogic from "./pageLogic";
 import { DARK, FONT, LIGHT, type Theme } from "./theme";
+import type { Traffic } from "./traffic";
+import { VISITORS_HEIGHT, visitorsSection } from "./visitors";
 import { escapeHtml, SITE_URL } from "./web";
 
 /**
@@ -10,6 +12,8 @@ import { escapeHtml, SITE_URL } from "./web";
  * alone, counting every repository, and needs script only for the tooltips,
  * keyboard focus, and the repository toggles below the calendar; the years
  * switch with radio buttons, which also show each year's busiest days chart.
+ * Below them all, when the traffic history has days, the unique visitors
+ * section charts each repository's daily visitors.
  */
 
 const TITLE = "Commits counted before squashing · a2f0";
@@ -280,6 +284,19 @@ ${viewRules(views)}
 .tooltip{position:absolute;top:0;left:0;z-index:100;max-width:320px;padding:4px 8px;border-radius:6px;background:var(--tooltip);color:#fff;font:12px/1.625 ${FONT};text-align:center;pointer-events:none}
 .tooltip[hidden]{display:none}
 footer{margin-top:32px;font-size:12px;color:var(--muted)}
+.visitors{margin:32px 0 0}
+.visitors h2{margin:0 0 8px;font-size:16px;font-weight:400;line-height:24px}
+.visitors-chart{width:100%;table-layout:fixed}
+.visitors-chart td{height:${VISITORS_HEIGHT}px}
+.visitors-chart td:not(.label){width:auto}
+.visitors-chart .fill{width:100%;max-width:24px;margin:0 auto}
+.visitors-chart .label span{position:absolute;top:0;left:0;white-space:nowrap;color:var(--muted)}
+.visitor-table{width:100%;margin:16px 0 0;border-collapse:collapse;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
+.visitor-table th,.visitor-table td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.visitor-table thead th{color:var(--muted);font-weight:600}
+.visitor-table th[scope="row"],.visitor-table thead tr:first-child th:first-child{text-align:left}
+.visitor-table th[scope="row"]{font-weight:400}
+.note{margin:8px 0 0;font-size:12px;color:var(--muted)}
 @media (max-width:767px){.layout{flex-direction:column;align-items:stretch}.years{flex-direction:row;flex-wrap:wrap;width:auto}.graphs{display:contents}.repos{order:1;margin:0}.busiest{order:2;margin:0}}`;
 }
 
@@ -401,18 +418,19 @@ ${Object.values(pageLogic)
     recount();
     panel.hidden = false;
   }
-  // Like GitHub, show the newest weeks first when the calendar is wider than the page. The busiest
-  // days chart stays at its start, the busiest.
-  const scrollToEnd = () => {
-    for (const box of document.querySelectorAll(".graph .scroll")) box.scrollLeft = box.scrollWidth;
+  // Like GitHub, show the newest weeks first when the calendar is wider than the page, and the newest
+  // days of the visitors chart. The busiest days chart stays at its start, the busiest.
+  const scrollToEnd = selector => {
+    for (const box of document.querySelectorAll(selector)) box.scrollLeft = box.scrollWidth;
   };
   // Choosing a view, by its label or by a link, hides the tooltip and starts at the newest weeks.
   const viewChanged = () => {
     dispatch({ type: "dismiss" });
-    scrollToEnd();
+    scrollToEnd(".graph .scroll");
   };
   for (const input of document.querySelectorAll(".view")) input.addEventListener("change", viewChanged);
-  scrollToEnd();
+  // The visitors chart does not change with the year, so only the first draw scrolls it.
+  scrollToEnd(".graph .scroll, .visitors .box .scroll");
   const views = [...document.querySelectorAll(".graph")].map(graph => [graph.dataset.view, graph.dataset.first, graph.dataset.last]);
   const open = () => {
     const date = location.hash.slice(1);
@@ -465,7 +483,8 @@ function head(views: View[]): string {
   ].join("\n");
 }
 
-function page(history: History): string {
+function page(history: History, traffic: Traffic | null): string {
+  const visitors = visitorsSection(traffic);
   const views = siteViews(history);
   const repositories = siteRepositories(history, views);
   const { oldest, today } = span(history);
@@ -480,7 +499,7 @@ ${head(views)}
 <main>
 <header>
 <h1>a2f0</h1>
-<p>Commits in pull requests merged across the repositories that the <a href="https://github.com/a2f0/matrix">matrix</a> workspace manages, counted before squash merging collapsed them, from ${longDate(oldest)} through ${longDate(today)}. Hover over or focus a day to see its count, and choose repositories below the calendar to count only theirs. Below them, the busiest days stand in order, one for each week of the calendar.</p>
+<p>Commits in pull requests merged across the repositories that the <a href="https://github.com/a2f0/matrix">matrix</a> workspace manages, counted before squash merging collapsed them, from ${longDate(oldest)} through ${longDate(today)}. Hover over or focus a day to see its count, and choose repositories below the calendar to count only theirs. Below them, the busiest days stand in order, one for each week of the calendar.${visitors ? " Last come the unique visitors to each repository, as GitHub counts them." : ""}</p>
 </header>
 ${inputs.join("\n")}
 <div class="layout">
@@ -492,6 +511,7 @@ ${repositories.length > 0 ? [repositoryPanel(repositories, views), ...views.map(
 ${years.join("\n")}
 </nav>
 </div>
+${visitors}
 <footer><a href="https://github.com/a2f0">github.com/a2f0</a></footer>
 </main>
 <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
@@ -527,19 +547,22 @@ function notFound(): string {
 `;
 }
 
-function sitemap(history: History): string {
+/** The sitemap dates the page by the later of its two histories' counts. */
+function sitemap(history: History, traffic: Traffic | null): string {
+  const shown = traffic && Object.keys(traffic.days).length > 0;
+  const lastmod = shown && Date.parse(traffic.asOf) > Date.parse(history.asOf) ? traffic.asOf : history.asOf;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>${SITE_URL}</loc><lastmod>${history.asOf}</lastmod></url>
+<url><loc>${SITE_URL}</loc><lastmod>${lastmod}</lastmod></url>
 </urlset>
 `;
 }
 
-/** Every file of the site except the images agent-tool renders, by path from the site root. */
-export function renderSite(history: History): Map<string, string> {
+/** Every file of the site except the images agent-tool renders, by path from the site root, with the visitors section when there is traffic. */
+export function renderSite(history: History, traffic: Traffic | null = null): Map<string, string> {
   return new Map([
-    ["index.html", page(history)],
+    ["index.html", page(history, traffic)],
     ["404.html", notFound()],
-    ["sitemap.xml", sitemap(history)],
+    ["sitemap.xml", sitemap(history, traffic)],
   ]);
 }
