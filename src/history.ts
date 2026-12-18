@@ -31,7 +31,7 @@ const DAY_MS = 86_400_000;
 /** A UTC instant as `Date.toISOString` writes it, with optional fractional seconds. */
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-function isDate(date: string): boolean {
+export function isDate(date: string): boolean {
   const epoch = Date.parse(`${date}T00:00:00.000Z`);
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(epoch) && new Date(epoch).toISOString().slice(0, 10) === date;
 }
