@@ -39,8 +39,14 @@ function labeler(names: string[]): (name: string) => string {
   return name => (owners.size === 1 ? name.split("/")[1]! : name);
 }
 
+/** Every repository with any views or visitors on a recorded day. */
 function allNames(traffic: Traffic): string[] {
-  return [...new Set(Object.values(traffic.days).flatMap(repositories => Object.keys(repositories)))].sort();
+  const names = Object.values(traffic.days).flatMap(repositories =>
+    Object.entries(repositories)
+      .filter(([, day]) => day.views > 0 || day.uniques > 0)
+      .map(([name]) => name),
+  );
+  return [...new Set(names)].sort();
 }
 
 /** Every day from the first recorded through the last, at most the newest `MAX_DAYS`, with its totals. */
@@ -77,6 +83,7 @@ export function visitorTooltip(day: VisitorDay): string {
   if (day.uniques === null) return `No traffic recorded for ${when}.`;
   if (day.uniques === 0) return `No unique visitors on ${when}.`;
   const visitors = `${count(day.uniques)} unique ${day.uniques === 1 ? "visitor" : "visitors"}`;
+  if (day.repositories.length === 0) return `${visitors} on ${when}.`;
   const by =
     day.repositories.length > 1 ? `: ${day.repositories.map(([name, uniques]) => `${name} ${count(uniques)}`).join(", ")}` : ` to ${day.repositories[0]![0]}`;
   return `${visitors} on ${when}${by}.`;
@@ -121,8 +128,9 @@ function visitorChart(days: VisitorDay[]): string {
     const fill = tall === 0 ? "" : `<span class="fill" data-level="${level(day.uniques, bounds)}" style="height:${tall}px"></span>`;
     return `<td class="bar" data-date="${day.date}" aria-label="${label}" tabindex="${tabindex}">${fill}</td>`;
   });
-  // Spread the bars across the box, down to the calendar's 10-pixel cells and 3-pixel gaps, then scroll.
-  const width = days.length * 13 + 31;
+  // Spread the bars across the box, down to the calendar's 10-pixel cells and 3-pixel gaps, then scroll:
+  // a gap before every cell and after the last, around the 28-pixel label column.
+  const width = days.length * 13 + 28 + 6;
   return `<table class="chart visitors-chart" role="grid" aria-readonly="true" aria-label="Unique visitors each day" style="min-width:${width}px"><tbody><tr><td class="label"><span>${peak.toLocaleString("en-US")}</span></td>${cells.join("")}</tr></tbody></table>`;
 }
 

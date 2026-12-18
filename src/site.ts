@@ -291,7 +291,6 @@ footer{margin-top:32px;font-size:12px;color:var(--muted)}
 .visitors-chart td:not(.label){width:auto}
 .visitors-chart .fill{width:100%;max-width:24px;margin:0 auto}
 .visitors-chart .label span{position:absolute;top:-4px;left:0;color:var(--muted)}
-.visitors .footer{margin-left:31px}
 .visitor-table{width:100%;margin:16px 0 0;border-collapse:collapse;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
 .visitor-table th,.visitor-table td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .visitor-table thead th{color:var(--muted);font-weight:600}
@@ -548,10 +547,12 @@ function notFound(): string {
 `;
 }
 
-function sitemap(history: History): string {
+/** The sitemap dates the page by the later of its two histories' counts. */
+function sitemap(history: History, traffic: Traffic | null): string {
+  const lastmod = traffic && Date.parse(traffic.asOf) > Date.parse(history.asOf) ? traffic.asOf : history.asOf;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>${SITE_URL}</loc><lastmod>${history.asOf}</lastmod></url>
+<url><loc>${SITE_URL}</loc><lastmod>${lastmod}</lastmod></url>
 </urlset>
 `;
 }
@@ -561,6 +562,6 @@ export function renderSite(history: History, traffic: Traffic | null = null): Ma
   return new Map([
     ["index.html", page(history, traffic)],
     ["404.html", notFound()],
-    ["sitemap.xml", sitemap(history)],
+    ["sitemap.xml", sitemap(history, traffic)],
   ]);
 }

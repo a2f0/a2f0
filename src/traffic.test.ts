@@ -121,6 +121,14 @@ test("days without views draw the chart without a table, and a history without d
   expect(empty).not.toContain("Last come the unique visitors");
 });
 
+test("a repository recorded only without views has no row, and the sitemap dates the later count", () => {
+  const zero: Traffic = { ...traffic, days: { "2026-12-17": { "a2f0/web": { views: 2, uniques: 1 }, "other/app": { views: 0, uniques: 0 } } } };
+  expect(visitorRepositories(zero).map(repository => repository.label)).toEqual(["web"]);
+  const history = { schemaVersion: 2 as const, timeZone: "UTC", asOf: "2026-12-18T01:00:00Z", days: { "2026-12-17": {} } };
+  expect(renderSite(history, traffic).get("sitemap.xml")).toContain(`<lastmod>${traffic.asOf}</lastmod>`);
+  expect(renderSite(history).get("sitemap.xml")).toContain("<lastmod>2026-12-18T01:00:00Z</lastmod>");
+});
+
 test("hover text groups thousands in every count", () => {
   const busy = visitorDays({ ...traffic, days: { "2026-12-17": { "a2f0/web": { views: 9000, uniques: 1500 }, "a2f0/app": { views: 1, uniques: 1 } } } });
   expect(visitorTooltip(busy[0]!)).toBe("1,501 unique visitors on December 17th: web 1,500, app 1.");
