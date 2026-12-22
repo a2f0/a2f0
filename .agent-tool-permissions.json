@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "agentToolVersion": "0.1.104",
+  "agentToolVersion": "0.1.107",
   "scope": "all",
   "claude": {
     "allow": [
@@ -70,6 +70,7 @@
       "Bash(bun run agent-tool pr cancel-runs *)",
       "Bash(bun run agent-tool pr threads reply *)",
       "Bash(bun run agent-tool pr threads resolve *)",
+      "Bash(bun run agent-tool space --ensure *)",
       "Bash(bun run agent-tool repo cleanup *)",
       "Bash(bun run agent-tool checkVersions *)",
       "Bash(bun run agent-tool bumpVersions *)",
@@ -146,6 +147,7 @@
       "Bash(node_modules/.bin/agent-tool pr cancel-runs *)",
       "Bash(node_modules/.bin/agent-tool pr threads reply *)",
       "Bash(node_modules/.bin/agent-tool pr threads resolve *)",
+      "Bash(node_modules/.bin/agent-tool space --ensure *)",
       "Bash(node_modules/.bin/agent-tool repo cleanup *)",
       "Bash(node_modules/.bin/agent-tool checkVersions *)",
       "Bash(node_modules/.bin/agent-tool bumpVersions *)",
@@ -222,6 +224,7 @@
       "Bash(agent-tool pr cancel-runs *)",
       "Bash(agent-tool pr threads reply *)",
       "Bash(agent-tool pr threads resolve *)",
+      "Bash(agent-tool space --ensure *)",
       "Bash(agent-tool repo cleanup *)",
       "Bash(agent-tool checkVersions *)",
       "Bash(agent-tool bumpVersions *)",
@@ -237,6 +240,6 @@
   },
   "codex": {
     "file": ".codex/rules/agent-tool.rules",
-    "sha256": "bb6c6f7a5fee3591ceb5b68c339d50a2a9b8853c10d77ad5c77473d8ab4d149f"
+    "sha256": "f8c2b4664a9bfb9eaee020bcacac3a1659c25296da03b6b5dde32a2a8d2bf9c2"
   }
 }
