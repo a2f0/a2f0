@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "agentToolVersion": "0.1.107",
+  "agentToolVersion": "0.1.109",
   "files": {
     ".agents/skills/app-store-readiness/SKILL.md": "cf3e8a7561a3bc4679faec7c4776e332ddc735e0a5813e38b23ea633f476997b",
     ".agents/skills/app-store-readiness/references/android.md": "bbf695ca993b7ffb90689373f99a6446774dfedb43dfb240d7b2007bba49073c",
