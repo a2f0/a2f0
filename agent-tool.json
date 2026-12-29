@@ -29,6 +29,10 @@
   "pr": {
     "rejectClaudeBranding": true
   },
+  "skills": {
+    "profiles": ["core"],
+    "include": ["seo-optimization"]
+  },
   "permissions": {
     "executables": {
       "biome": "local",
