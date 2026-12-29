@@ -8,7 +8,8 @@ This is the a2f0 GitHub profile repository; **never add a root `README.md`**
 ## Setup and validation
 
 Put `.mise.toml` tool directories under `~/.local/share/mise/installs` first on
-`PATH` after any `cd`; never run `mise trust`. Setup:
+`PATH` after any `cd`; never run `mise trust`. Run `mise lock` when `.mise.toml`
+changes (keep CI's `jdx/mise-action` pin compatible with `mise.lock`). Setup:
 `bun install --frozen-lockfile && bun run hooks:install`. Validate with
 `bun run check`.
 
@@ -37,8 +38,8 @@ builds/tests or on `No space left on device`, run
 
 ## Shipping and skills
 
-Ship via `ship-pr`. `main` has no branch protection, so `agent-tool pr merge` is
-the sole gate (`CI / CI gate`). After deploy, verify live with
-`agent-tool seo probe a2f0.github.io /a2f0/`. After updating `@a2f0/agent-tool`,
-run `bun run agents:sync` and commit all generated files together (never edit
-managed skills or rules).
+Ship via `ship-pr`; never force-push. `main` has no branch protection, so
+`agent-tool pr merge` is the sole gate (`CI / CI gate`). After deploy, verify
+live with `agent-tool seo probe a2f0.github.io /a2f0/`. After updating
+`@a2f0/agent-tool`, run `bun run agents:sync` and commit all generated files
+together (never edit managed skills or rules).
