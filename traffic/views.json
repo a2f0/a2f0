@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2027-01-01T05:01:23.119Z",
+  "asOf": "2027-01-02T05:04:23.987Z",
   "days": {
     "2026-12-04": { "a2f0/dotfiles": { "views": 1, "uniques": 1 }, "a2f0/nc": { "views": 1, "uniques": 1 }, "a2f0/skyline": { "views": 2, "uniques": 2 }, "a2f0/tearleads": { "views": 136, "uniques": 7 } },
     "2026-12-05": { "a2f0/tearleads": { "views": 140, "uniques": 13 } },
@@ -28,6 +28,7 @@
     "2026-12-27": { "a2f0/devopsrockstars": { "views": 1, "uniques": 1 }, "a2f0/matrix": { "views": 1, "uniques": 1 }, "a2f0/tearleads": { "views": 209, "uniques": 6 } },
     "2026-12-28": { "a2f0/balebase": { "views": 1, "uniques": 1 }, "a2f0/skyline": { "views": 1, "uniques": 1 }, "a2f0/tearleads": { "views": 267, "uniques": 3 } },
     "2026-12-29": { "a2f0/skyline": { "views": 3, "uniques": 2 }, "a2f0/tearleads": { "views": 142, "uniques": 3 } },
-    "2026-12-30": { "a2f0/matrix": { "views": 8, "uniques": 1 }, "a2f0/skyline": { "views": 2, "uniques": 2 }, "a2f0/tearleads": { "views": 147, "uniques": 3 } }
+    "2026-12-30": { "a2f0/matrix": { "views": 8, "uniques": 1 }, "a2f0/skyline": { "views": 2, "uniques": 2 }, "a2f0/tearleads": { "views": 147, "uniques": 3 } },
+    "2026-12-31": { "a2f0/balebase": { "views": 5, "uniques": 1 }, "a2f0/nc": { "views": 1, "uniques": 1 }, "a2f0/tearleads": { "views": 274, "uniques": 3 } }
   }
 }
